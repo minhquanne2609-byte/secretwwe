@@ -77,7 +77,7 @@ export function ServiceCatalogManager() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `drcare-services-catalog-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `dentalclinic-services-catalog-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };

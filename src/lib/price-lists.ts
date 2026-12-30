@@ -27,7 +27,7 @@ export const PRICE_LISTS: PriceList[] = [
   {
     id: "overview",
     title: "General price list",
-    description: "Dental services at Dr. Care — overview",
+    description: "Dental services at Dental Clinic — overview",
     pages: [overview1, overview2],
   },
   {

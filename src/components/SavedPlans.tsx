@@ -575,7 +575,7 @@ export function SavedPlansBar({ getSnapshot, restore, patientName }: Props) {
                 <div>
                   <h2 className="font-bold text-primary">Saved treatment plans</h2>
                   <p className="text-xs text-muted-foreground">
-                    Everyone with this link can open these plans. Kept indefinitely.
+                    Stored in this browser only. Kept indefinitely.
                   </p>
                 </div>
                 <div className="flex items-center gap-1">
@@ -786,7 +786,7 @@ export function SavedPlansBar({ getSnapshot, restore, patientName }: Props) {
               <div>
                 <h2 className="font-bold text-primary">Saved treatment plans</h2>
                 <p className="text-xs text-muted-foreground">
-                  Everyone with this link can open these plans. Kept indefinitely.
+                  Stored in this browser only. Kept indefinitely.
                 </p>
               </div>
               <div className="flex items-center gap-1">

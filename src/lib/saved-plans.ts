@@ -1,5 +1,3 @@
-import { supabase } from "@/integrations/supabase/client";
-
 export type SavedPlanMeta = {
   id: string;
   name: string;
@@ -12,106 +10,76 @@ export type SavedPlanMeta = {
 
 export type SavedPlan = SavedPlanMeta & { data: unknown };
 
-/** All plans (kept indefinitely — see the saved_plans_no_expiry migration), newest first. */
+// Plans are stored in this browser only; nothing is sent to a server.
+const KEY = "dentalclinic:saved-plans";
+
+type Row = Omit<SavedPlan, "is_sample">;
+
+function readAll(): Row[] {
+  const raw = localStorage.getItem(KEY);
+  return raw ? (JSON.parse(raw) as Row[]) : [];
+}
+
+function writeAll(rows: Row[]): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(rows));
+  } catch {
+    throw new Error("This browser's storage is full. Delete some saved plans and try again.");
+  }
+}
+
+function patch(id: string, change: (row: Row) => Partial<Row>): void {
+  const rows = readAll();
+  const row = rows.find((r) => r.id === id);
+  if (!row) throw new Error("This plan is no longer available.");
+  Object.assign(row, change(row), { updated_at: new Date().toISOString() });
+  writeAll(rows);
+}
+
+const isSample = (row: Row) => (row.data as { isSample?: boolean } | null)?.isSample === true;
+
 export async function listSavedPlans(): Promise<SavedPlanMeta[]> {
-  const { data, error } = await supabase
-    .from("saved_plans")
-    .select("id, name, patient_name, updated_at, expires_at, is_sample:data->>isSample")
-    .order("updated_at", { ascending: false })
-    .limit(200);
-  if (error) throw error;
-  return (data ?? []) as unknown as SavedPlanMeta[];
+  return readAll()
+    .map(({ data: _data, ...meta }) => ({ ...meta, is_sample: isSample({ ...meta, data: _data }) ? "true" : null }))
+    .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
 }
 
 export async function loadSavedPlan(id: string): Promise<SavedPlan> {
-  const { data, error } = await supabase
-    .from("saved_plans")
-    .select("id, name, patient_name, updated_at, expires_at, data")
-    .eq("id", id)
-    .maybeSingle();
-  if (error) throw error;
-  if (!data) throw new Error("This plan is no longer available.");
-  return data as SavedPlan;
+  const row = readAll().find((r) => r.id === id);
+  if (!row) throw new Error("This plan is no longer available.");
+  return row;
 }
 
-export async function createSavedPlan(
-  name: string,
-  patientName: string,
-  data: unknown,
-): Promise<string> {
-  const { data: row, error } = await supabase
-    .from("saved_plans")
-    .insert({ name, patient_name: patientName, data: data as never })
-    .select("id")
-    .single();
-  if (error) throw error;
-  return row.id as string;
+export async function createSavedPlan(name: string, patientName: string, data: unknown): Promise<string> {
+  const id = crypto.randomUUID();
+  writeAll([
+    ...readAll(),
+    { id, name, patient_name: patientName, data, updated_at: new Date().toISOString(), expires_at: "" },
+  ]);
+  return id;
 }
 
-export async function updateSavedPlan(
-  id: string,
-  name: string,
-  patientName: string,
-  data: unknown,
-): Promise<void> {
-  // The page snapshot knows nothing about the sample mark, so carry it over.
-  const { data: current, error: readError } = await supabase
-    .from("saved_plans")
-    .select("is_sample:data->>isSample")
-    .eq("id", id)
-    .maybeSingle();
-  if (readError) throw readError;
-  if ((current as { is_sample?: string } | null)?.is_sample === "true") {
-    data = { ...(data as object), isSample: true };
-  }
-  // .select() so we can tell when the update silently matched no row (e.g. a
-  // row-level-security rule) — that used to look like a successful save.
-  const { data: rows, error } = await supabase
-    .from("saved_plans")
-    .update({ name, patient_name: patientName, data: data as never })
-    .eq("id", id)
-    .select("id");
-  if (error) throw error;
-  if (!rows || rows.length === 0) {
-    throw new Error("The server did not accept the save (plan not found or no permission).");
-  }
+export async function updateSavedPlan(id: string, name: string, patientName: string, data: unknown): Promise<void> {
+  patch(id, (row) => ({
+    name,
+    patient_name: patientName,
+    data: isSample(row) ? { ...(data as object), isSample: true } : data,
+  }));
 }
 
-/** Change only the name of a plan; its content is left as it is. */
 export async function renameSavedPlan(id: string, name: string): Promise<void> {
-  const { data: rows, error } = await supabase
-    .from("saved_plans")
-    .update({ name })
-    .eq("id", id)
-    .select("id");
-  if (error) throw error;
-  if (!rows || rows.length === 0) {
-    throw new Error("The server did not accept the new name (plan not found or no permission).");
-  }
+  patch(id, () => ({ name }));
 }
 
-/** Mark or unmark a plan as a sample; the rest of its content is left as it is. */
-export async function setSampleSavedPlan(id: string, isSample: boolean): Promise<void> {
-  const plan = await loadSavedPlan(id);
-  const { data: rows, error } = await supabase
-    .from("saved_plans")
-    .update({ data: { ...(plan.data as object), isSample } as never })
-    .eq("id", id)
-    .select("id");
-  if (error) throw error;
-  if (!rows || rows.length === 0) {
-    throw new Error("The server did not accept the change (plan not found or no permission).");
-  }
+export async function setSampleSavedPlan(id: string, sample: boolean): Promise<void> {
+  patch(id, (row) => ({ data: { ...(row.data as object), isSample: sample } }));
 }
 
-/** Last-updated time (ms) of a cloud plan, or null if it no longer exists. */
 export async function getSavedPlanUpdatedAt(id: string): Promise<number | null> {
-  const { data, error } = await supabase.from("saved_plans").select("updated_at").eq("id", id).maybeSingle();
-  if (error) throw error;
-  return data ? new Date(data.updated_at as string).getTime() : null;
+  const row = readAll().find((r) => r.id === id);
+  return row ? new Date(row.updated_at).getTime() : null;
 }
 
 export async function deleteSavedPlan(id: string): Promise<void> {
-  const { error } = await supabase.from("saved_plans").delete().eq("id", id);
-  if (error) throw error;
+  writeAll(readAll().filter((r) => r.id !== id));
 }

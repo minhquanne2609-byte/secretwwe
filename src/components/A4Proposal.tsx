@@ -295,7 +295,7 @@ export function A4Proposal({ data, onClose }: { data: A4Data; onClose: () => voi
                     >
                       <img
                         src={p.url}
-                        alt="Dr. Care Implant Clinic"
+                        alt="Dental Clinic"
                         style={(p.zoom ?? 1) > 1 ? { transform: `scale(${p.zoom})` } : undefined}
                       />
                     </div>
@@ -561,7 +561,7 @@ export function A4Proposal({ data, onClose }: { data: A4Data; onClose: () => voi
                 >
                   <img
                     src={p.url}
-                    alt={p.caption || "Dr. Care Implant Clinic"}
+                    alt={p.caption || "Dental Clinic"}
                     style={{
                       objectFit: p.fit ?? "cover",
                       objectPosition: p.position ?? "50% 50%",
@@ -581,7 +581,7 @@ export function A4Proposal({ data, onClose }: { data: A4Data; onClose: () => voi
               treatment journey in Vietnam.
             </p>
             <div className="a4-contacts">
-              <a href="https://wa.me/84768738910" target="_blank" rel="noopener noreferrer">
+              <a href="https://wa.me/84000000000" target="_blank" rel="noopener noreferrer">
                 <MessageCircle size={14} />
                 <span>
                   <em>WhatsApp</em>

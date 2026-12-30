@@ -54,7 +54,7 @@ export const getVcbRates = createServerFn({ method: "POST" }).handler(async (): 
     const timer = setTimeout(() => ctrl.abort(), 8000);
     const res = await fetch(VCB_URL, {
       signal: ctrl.signal,
-      headers: { "user-agent": "Mozilla/5.0 (compatible; DrCarePlan/1.0)", accept: "application/xml,text/xml,*/*" },
+      headers: { "user-agent": "Mozilla/5.0 (compatible; DentalClinicPlan/1.0)", accept: "application/xml,text/xml,*/*" },
     }).finally(() => clearTimeout(timer));
     if (!res.ok) return { ok: false, error: `Vietcombank returned ${res.status}` };
     const parsed = parseVcbXml(await res.text());

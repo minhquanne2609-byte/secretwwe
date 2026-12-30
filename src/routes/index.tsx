@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { RichEditable } from "@/components/RichTextEditor";
 import { RichText } from "@/components/RichText";
 import { toPlain, stripLeadingNumber, isEmptyRich } from "@/lib/rich-text";
@@ -31,7 +31,6 @@ import {
   Coins,
   AlertTriangle,
   Stethoscope,
-  LogIn,
   Images,
   ArrowLeftRight,
   Download,
@@ -819,7 +818,7 @@ function PhoneLink({
 function cleanClinicPhone(raw: string) {
   return raw
     .replace(/\s*\/?\s*\(?\+84\)?[\s.-]*77[\s.-]*513[\s.-]*8910/g, "")
-    .replace(/\(?\+84\)?[\s.-]*76[\s.-]*873[\s.-]*8910/g, "+84 76 873 8910");
+    .replace(/\(?\+84\)?[\s.-]*76[\s.-]*873[\s.-]*8910/g, "+84 00 000 0000");
 }
 
 // One "Label: value" line of the contact details, with the label in bold.
@@ -2057,11 +2056,11 @@ function PlanPage({ content }: { content: ContentMap }) {
     title: content.clinic_introduction.title,
     address: contactLine(
       0,
-      "Address: P3-0.SH08, Park 3, Vinhomes Central Park, 720A Dien Bien Phu, Thanh My Tay Ward, Binh Thanh District, Ho Chi Minh City, Vietnam.",
+      "Address: Your clinic address.",
     ),
-    phone: contactLine(1, "WhatsApp: +84 76 873 8910"),
-    email: contactLine(2, "Email: tu.nc@drcareimplant.com"),
-    website: contactLine(3, "Website: https://drcareimplant.com/"),
+    phone: contactLine(1, "WhatsApp: +84 00 000 0000"),
+    email: contactLine(2, "Email: hello@example.com"),
+    website: contactLine(3, "Website: https://example.com/"),
     hours: contactLine(4, "Working hours: Mon – Sat, 8:00 – 18:00"),
     blurb: content.clinic_introduction.body,
   });
@@ -2118,7 +2117,7 @@ function PlanPage({ content }: { content: ContentMap }) {
   );
 
   // ----- Clinic + patient letter -----
-  const [clinicName, setClinicName] = useState("Dr. Care Implant Clinic");
+  const [clinicName, setClinicName] = useState("Dental Clinic");
   const [heroTitle, setHeroTitle] = useState(content.patient_introduction.title);
   const [greeting, setGreeting] = useState("Dear Jodie,");
   const [letter, setLetter] = useState(content.patient_introduction.body);
@@ -4399,7 +4398,7 @@ function PlanPage({ content }: { content: ContentMap }) {
       img.src = dataUrl;
     });
 
-  // Dr. Care's own hard cap on the exported file, regardless of how long or
+  // Dental Clinic's own hard cap on the exported file, regardless of how long or
   // photo-heavy the plan is — big enough to stay sharp at the first step,
   // but re-compresses (then, if that alone isn't enough, also downscales)
   // in a few progressively more aggressive passes until the file fits,
@@ -4796,16 +4795,6 @@ function PlanPage({ content }: { content: ContentMap }) {
 
               <SavedPlansBar getSnapshot={() => undoSnapshot} restore={restoreSavedPlan} patientName={displayName} />
 
-              {contentManager && (
-                <Link
-                  to="/content"
-                  className="no-print print:hidden rounded-full border border-primary/40 px-4 py-2 text-sm font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
-                  title="Edit the clinic's default wording"
-                >
-                  Content
-                </Link>
-              )}
-
               <select
                 value={printScope}
                 onChange={(e) => setPrintScope(e.target.value)}
@@ -4947,15 +4936,6 @@ function PlanPage({ content }: { content: ContentMap }) {
 
         {/* Hero */}
         <header className="pt-0 pb-8">
-          <div className="no-print print:hidden flex justify-end px-6 pt-4">
-            <Link
-              to="/auth"
-              search={{ next: "/content" }}
-              className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-card px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary shadow-sm transition hover:bg-primary hover:text-primary-foreground"
-            >
-              <LogIn size={14} /> Sign in
-            </Link>
-          </div>
           {/* Cover photo: the height follows the picture, so it is never cropped. */}
           <div className="print-hero group relative w-full mb-10 shadow-2xl shadow-primary/15 select-none">
             <img src={heroImg} alt="Clinic hero" draggable={false} className="block w-full h-auto" />
@@ -5368,7 +5348,7 @@ function PlanPage({ content }: { content: ContentMap }) {
                   <div className="flex-1 min-h-[100px] flex items-center justify-center">
                     <img
                       src={drCareLogo}
-                      alt="Dr. Care Implant Clinic"
+                      alt="Dental Clinic"
                       className="w-[180px] h-auto opacity-90"
                       style={{ filter: "brightness(0) invert(1)" }}
                     />
@@ -7222,13 +7202,13 @@ function PlanPage({ content }: { content: ContentMap }) {
             </p>
             <div className="group mt-4 inline-flex w-full max-w-3xl flex-col items-center gap-3 rounded-[1.75rem] border border-accent/40 bg-gradient-to-br from-primary to-primary/85 px-8 py-7 shadow-[0_30px_60px_-30px_color-mix(in_oklab,var(--primary)_70%,transparent)] transition-transform hover:-translate-y-0.5 hover:shadow-2xl">
               <a
-                href="https://wa.me/84768738910"
+                href="https://wa.me/84000000000"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-3 text-[1.5rem] md:text-[2rem] font-semibold uppercase tracking-[0.08em] text-primary-foreground transition-transform hover:scale-[1.02]"
                 onClick={(e) => {
                   e.preventDefault();
-                  window.open(whatsAppClickUrl("+84 76 873 8910"), "_blank", "noopener,noreferrer");
+                  window.open(whatsAppClickUrl("+84 00 000 0000"), "_blank", "noopener,noreferrer");
                 }}
               >
                 <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-md">
@@ -7240,22 +7220,22 @@ function PlanPage({ content }: { content: ContentMap }) {
                 <span className="inline-flex items-center gap-1.5">
                   <MessageCircle size={20} className="text-accent" />
                   <a
-                    href="https://wa.me/84768738910"
+                    href="https://wa.me/84000000000"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline hover:text-accent-foreground"
                     onClick={(e) => {
                       e.preventDefault();
-                      window.open(whatsAppClickUrl("+84 76 873 8910"), "_blank", "noopener,noreferrer");
+                      window.open(whatsAppClickUrl("+84 00 000 0000"), "_blank", "noopener,noreferrer");
                     }}
                   >
-                    WhatsApp: +84 76 873 8910
+                    WhatsApp: +84 00 000 0000
                   </a>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Mail size={20} className="text-accent" />
-                  <a href="mailto:tu.nc@drcareimplant.com" className="underline hover:text-accent-foreground">
-                    tu.nc@drcareimplant.com
+                  <a href="mailto:hello@example.com" className="underline hover:text-accent-foreground">
+                    hello@example.com
                   </a>
                 </span>
               </span>
@@ -7264,13 +7244,13 @@ function PlanPage({ content }: { content: ContentMap }) {
           <div className="mt-12 flex flex-col items-center">
             <img
               src={drCareLogo}
-              alt="Dr. Care Implant Clinic logo"
+              alt="Dental Clinic logo"
               className="h-[110px] w-auto object-contain"
             />
             <div className="mt-6 flex flex-col items-center gap-1 text-[1.25rem] text-foreground">
-              <p className="font-bold">Dr. Care Implant Clinic</p>
+              <p className="font-bold">Dental Clinic</p>
               <p>Ho Chi Minh City, Vietnam</p>
-              <p className="pt-4">www.drcareimplant.com</p>
+              <p className="pt-4">www.example.com</p>
             </div>
           </div>
         </footer>

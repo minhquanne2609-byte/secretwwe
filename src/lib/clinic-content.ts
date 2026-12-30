@@ -360,7 +360,7 @@ type ShippedValue = {
 const SHIPPED: Record<ContentKey, ShippedValue> = {
   patient_introduction: {
     title: "Specialized Dental Implant Clinic for International Patients",
-    body: "At Dr. Care Implant Clinic, we understand that dental problems affect far more than just your ability to eat comfortably — they can also impact your confidence, overall oral health, and quality of life. After carefully reviewing your clinical records, our doctors have prepared a personalised treatment plan tailored specifically to your current dental condition. Our goal is not only to restore your smile, but also to rebuild long-term function, comfort, stability, and confidence. Please take a moment to review the treatment recommendations below. We hope this report helps you better understand your oral condition, the reasons behind our recommendations, and the treatment options available to you. Our team will be with you every step of the way, and we are always happy to answer any questions you may have.",
+    body: "At Dental Clinic, we understand that dental problems affect far more than just your ability to eat comfortably — they can also impact your confidence, overall oral health, and quality of life. After carefully reviewing your clinical records, our doctors have prepared a personalised treatment plan tailored specifically to your current dental condition. Our goal is not only to restore your smile, but also to rebuild long-term function, comfort, stability, and confidence. Please take a moment to review the treatment recommendations below. We hope this report helps you better understand your oral condition, the reasons behind our recommendations, and the treatment options available to you. Our team will be with you every step of the way, and we are always happy to answer any questions you may have.",
     items: [],
   },
   advanced_technology: {
@@ -507,7 +507,7 @@ const SHIPPED: Record<ContentKey, ShippedValue> = {
     title: "Hero image",
     body: "",
     items: [],
-    media: [{ url: heroBanner, alt: "Dr. Care Implant Clinic team", fit: "cover", position: "50% 50%" }],
+    media: [{ url: heroBanner, alt: "Dental Clinic team", fit: "cover", position: "50% 50%" }],
   },
   a4_introduction: {
     title: "",
@@ -518,13 +518,13 @@ const SHIPPED: Record<ContentKey, ShippedValue> = {
     title: "A4 cover image",
     body: "",
     items: [],
-    media: [{ url: heroTeam, alt: "Dr. Care Implant Clinic team", fit: "contain", position: "50% 50%" }],
+    media: [{ url: heroTeam, alt: "Dental Clinic team", fit: "contain", position: "50% 50%" }],
   },
   patient_portrait: {
     title: "Greeting portrait",
     body: "",
     items: [],
-    media: [{ url: drCareLogo, alt: "Dr. Care Implant Clinic", fit: "contain", position: "50% 50%" }],
+    media: [{ url: drCareLogo, alt: "Dental Clinic", fit: "contain", position: "50% 50%" }],
   },
   patient_information: {
     title: "Overview. PATIENT INFORMATION FORM",
@@ -630,7 +630,7 @@ const SHIPPED: Record<ContentKey, ShippedValue> = {
     title: "Implant Price List — category buttons",
     body: "",
     items: [
-      { title: "General price list", lines: ["Dental services at Dr. Care — overview"] },
+      { title: "General price list", lines: ["Dental services at Dental Clinic — overview"] },
       { title: "Single service price list", lines: ["Individual treatments, crowns and implants"] },
       { title: "Removable denture price list", lines: ["Removable and partial dentures"] },
       { title: "Full arch — All-on-4", lines: ["Full-arch All-on-4 packages"] },
@@ -679,9 +679,9 @@ const SHIPPED: Record<ContentKey, ShippedValue> = {
     body: "",
     items: [],
     media: [
-      { url: clinic1, alt: "Dr. Care Implant Clinic", fit: "cover", position: "50% 50%" },
-      { url: clinic2, alt: "Dr. Care Implant Clinic", fit: "cover", position: "50% 50%" },
-      { url: clinic3, alt: "Dr. Care Implant Clinic", fit: "cover", position: "50% 50%" },
+      { url: clinic1, alt: "Dental Clinic", fit: "cover", position: "50% 50%" },
+      { url: clinic2, alt: "Dental Clinic", fit: "cover", position: "50% 50%" },
+      { url: clinic3, alt: "Dental Clinic", fit: "cover", position: "50% 50%" },
     ],
   },
   a4_clinic_photos: {
@@ -689,9 +689,9 @@ const SHIPPED: Record<ContentKey, ShippedValue> = {
     body: "",
     items: [],
     media: [
-      { url: clinic1, alt: "Dr. Care Implant Clinic", fit: "cover", position: "50% 50%" },
-      { url: clinic2, alt: "Dr. Care Implant Clinic", fit: "cover", position: "50% 50%" },
-      { url: clinic3, alt: "Dr. Care Implant Clinic", fit: "cover", position: "50% 50%" },
+      { url: clinic1, alt: "Dental Clinic", fit: "cover", position: "50% 50%" },
+      { url: clinic2, alt: "Dental Clinic", fit: "cover", position: "50% 50%" },
+      { url: clinic3, alt: "Dental Clinic", fit: "cover", position: "50% 50%" },
     ],
   },
   before_after_media: {
@@ -710,10 +710,10 @@ const SHIPPED: Record<ContentKey, ShippedValue> = {
       {
         title: "Details",
         lines: [
-          "Address: P3-0.SH08, Park 3, Vinhomes Central Park, 720A Dien Bien Phu, Thanh My Tay Ward, Binh Thanh District, Ho Chi Minh City, Vietnam.",
-          "WhatsApp: +84 76 873 8910",
-          "Email: tu.nc@drcareimplant.com",
-          "Website: https://drcareimplant.com/",
+          "Address: Your clinic address.",
+          "WhatsApp: +84 00 000 0000",
+          "Email: hello@example.com",
+          "Website: https://example.com/",
           "Working hours: Mon – Sat, 8:00 – 18:00",
         ],
       },
@@ -746,7 +746,7 @@ function normalizeItems(items: unknown): { title: string; lines: string[] }[] {
     }));
 }
 
-const CONTENT_CHANNEL = "drcare:clinic-content-updated";
+const CONTENT_CHANNEL = "dentalclinic:clinic-content-updated";
 const CONTENT_TTL_MS = 30_000;
 
 let contentCache: { at: number; data: { map: ContentMap; rows: ContentRow[] } } | null = null;
@@ -903,6 +903,8 @@ export async function saveContentAsDefault(
 }
 
 export async function isContentManager(): Promise<boolean> {
+  // No database is connected, so there is nothing to sign in to.
+  if (!import.meta.env["VITE_SUPABASE_URL"]) return false;
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return false;
   const { data, error } = await supabase
